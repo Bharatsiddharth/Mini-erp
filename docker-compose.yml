@@ -1,0 +1,46 @@
+# Runs MongoDB + API + React app together.
+#   docker compose up --build
+#   docker compose exec api npm run seed     (first run only: creates demo users and data)
+# Open http://localhost:8080
+services:
+  mongo:
+    image: mongo:7
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --eval "try { rs.status().ok } catch (e) {
+          rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}).ok }"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./server
+    environment:
+      PORT: 5000
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongo:27017/shree_traders?replicaSet=rs0
+      JWT_SECRET: docker-demo-secret-change-me
+      CLIENT_URL: http://localhost:8080
+      SELLER_NAME: Shree Traders
+      SELLER_GSTIN: 23AAAFS1234A1Z5
+      SELLER_ADDRESS: 12 Cloth Market Road, Indore, Madhya Pradesh - 452002
+      SELLER_PHONE: 0731-2456789
+      SELLER_EMAIL: accounts@shreetraders.in
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  web:
+    build: ./client
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:
