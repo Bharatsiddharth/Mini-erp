@@ -149,9 +149,4 @@ POST /orders/:id/confirm        POST /orders/:id/cancel                (confirme
 POST /orders/:id/invoice        GET /orders/:id/audit        GET /orders/export
 GET /invoices                   GET /invoices/:id
 GET /dashboard                  GET /audit                             (Admin)
-```
-List endpoints take `page`, `limit`, `q` and filters (`status`, `state`, `lowStock`, `from`, `to`).
 
-## Demo script for the screen recording
-
-1. Log in as Admin. 2. Add a customer (try a bad GSTIN to show validation) and a product. 3. Create an order for an MP customer (CGST+SGST), then one for Maharashtra (IGST). 4. Confirm an order, open the product's Ledger and show stock reduced. 5. Create an order with more quantity than stock and try to confirm to show the block with the item named. 6. Cancel a confirmed order as Admin and show the reversal in the ledger. 7. Log in as Sales User, show delete and cancel-confirmed are refused. 8. Generate and print an invoice, then show the Dashboard.
