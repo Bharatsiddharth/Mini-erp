@@ -75,6 +75,15 @@ Covers tax calculation (intra/inter-state, rounding, multiple rates), amount in 
 
 The client has an optional `VITE_API_URL` (empty in development, because Vite proxies `/api`).
 
+### Render deployment environment
+
+Set these values in the Render dashboard, then redeploy both services:
+
+- **Frontend Static Site** (`client`): `VITE_API_URL=https://mini-erp-ommn.onrender.com` (the API service root, without `/api` or a trailing slash).
+- **Backend Web Service** (`server`): `CLIENT_URL=https://mini-erp-1-uqpi.onrender.com` (the exact frontend origin, without a path or trailing slash).
+
+The client normalizes trailing slashes and an optional `/api` suffix, and the server trims configured CORS origins. If your Render service URLs differ, use your actual URLs instead. Vite embeds `VITE_API_URL` at build time, so changing it requires a frontend redeploy.
+
 ## Seed logins
 
 | Role | Email | Password |
