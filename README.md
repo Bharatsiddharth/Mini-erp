@@ -43,6 +43,14 @@ npm run dev                 # http://localhost:5173  (proxies /api to port 5000)
 
 For Windows PowerShell, copy the environment file with `Copy-Item .env.example .env`.
 
+To run the local frontend against the deployed API instead of the local backend, create `client/.env.local` with:
+
+```env
+VITE_PROXY_TARGET=https://mini-erp-ommn.onrender.com
+```
+
+The local Vite server proxies `/api` requests to that API, avoiding browser CORS restrictions. Restart `npm run dev` after changing this setting. Requests will use the deployed database.
+
 ### With Docker
 
 Docker Compose runs a local single-node MongoDB replica set so transactions work without Atlas:
@@ -80,9 +88,9 @@ The client has an optional `VITE_API_URL` (empty in development, because Vite pr
 Set these values in the Render dashboard, then redeploy both services:
 
 - **Frontend Static Site** (`client`): `VITE_API_URL=https://mini-erp-ommn.onrender.com` (the API service root, without `/api` or a trailing slash).
-- **Backend Web Service** (`server`): `CLIENT_URL=https://mini-erp-1-uqpi.onrender.com` (the exact frontend origin, without a path or trailing slash).
+- **Backend Web Service** (`server`): `CLIENT_URL=https://mini-erp-1-uqpi.onrender.com,http://localhost:5173` (comma-separated frontend origins, without paths or trailing slashes).
 
-The client normalizes trailing slashes and an optional `/api` suffix, and the server trims configured CORS origins. If your Render service URLs differ, use your actual URLs instead. Vite embeds `VITE_API_URL` at build time, so changing it requires a frontend redeploy.
+The client normalizes trailing slashes and an optional `/api` suffix, and the server trims configured CORS origins. If your Render service URLs differ, use your actual URLs instead. The local Vite proxy removes the browser `Origin` header when forwarding API requests; if accessing the API directly from a local browser instead, add `http://localhost:5173` to the backend's `CLIENT_URL` as shown above. Vite embeds `VITE_API_URL` at build time, so changing it requires a frontend redeploy.
 
 ## Seed logins
 
