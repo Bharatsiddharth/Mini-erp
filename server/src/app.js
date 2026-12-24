@@ -7,10 +7,14 @@ const routes = require('./routes');
 const { notFound, errorHandler } = require('./middleware/error');
 
 const app = express();
-const allowedOrigins = clientUrl
-  .split(',')
-  .map((origin) => origin.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://mini-erp-1-uqpi.onrender.com',
+  ...clientUrl
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
+];
 
 app.use(helmet());
 app.use(cors({

@@ -2,20 +2,24 @@
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret';
 process.env.MONGO_URI = 'mongodb://127.0.0.1:27017/unused';
-process.env.CLIENT_URL = 'https://mini-erp-1-uqpi.onrender.com/';
+process.env.CLIENT_URL = 'https://configured.example';
 const request = require('supertest');
 const app = require('../src/app');
 
 describe('CORS', () => {
-  test('allows the configured frontend origin on preflight requests', async () => {
+  test.each([
+    'https://configured.example',
+    'https://mini-erp-1-uqpi.onrender.com',
+    'http://localhost:5173',
+  ])('allows %s on preflight requests', async (origin) => {
     const res = await request(app)
       .options('/api/auth/login')
-      .set('Origin', 'https://mini-erp-1-uqpi.onrender.com')
+      .set('Origin', origin)
       .set('Access-Control-Request-Method', 'POST')
       .set('Access-Control-Request-Headers', 'content-type');
 
     expect(res.status).toBe(204);
-    expect(res.headers['access-control-allow-origin']).toBe('https://mini-erp-1-uqpi.onrender.com');
+    expect(res.headers['access-control-allow-origin']).toBe(origin);
   });
 });
 
